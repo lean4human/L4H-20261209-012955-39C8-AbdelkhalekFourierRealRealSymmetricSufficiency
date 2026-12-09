@@ -24,6 +24,30 @@
           "value": "若猜想成立，计算循环傅里叶测量的整条熵下边界时，只需考察循环相反指标上坐标相等的实单位向量。三维时，这给出第 V.E 节讨论的单参数态族。"
         }
       },
+      "review": {
+        "boundary_cases": "d=1,2 included. Order 1/2, 1 and infinity are explicit in the entropy definitions.",
+        "correspondence": {
+          "conclusion": "A real unit vector fixed under cyclic reflection realizes the same entropy pair via its pure state.",
+          "correspondence": "The exact frozen Lean and both language versions preserve the definitions, hypotheses, quantifiers and equality. Natural logarithms preserve the coordinate order and equality.",
+          "definitions": "Equation (6) defines Rényi entropies, (7) the pair, (9) the cyclic Fourier matrix, and (54) the real-real symmetry. The paragraph following (7) defines optimality.",
+          "hypotheses": "Positive dimension, all complex density states, both extended Rényi orders in [1/2,∞], cyclic Fourier measurements and Pareto optimality.",
+          "reviewer": "site-review-uIx1XMpbha_Z8Mx9b-htgVjOBLYBCcCotAwP4HxJdS4",
+          "scope": "V.6 asks about all-state product representatives, V.7 asks about equality of full Fourier and tensor diagrams, V.8 asks about independence across dual pairs, and the Englert et al. Shannon Ansatz is a narrower family refuted in d=4. V.9 has its own distinct scope.",
+          "source_statement": "arXiv:1509.00398v1 §V.E p. 22, Conjecture V.9 states “If ρ is an optimal state for the Fourier case, then there is a real-real symmetric state σ as given by (54) with the same entropy pair.” Verified https://arxiv.org/html/1509.00398v1#S5.Thmthm9 and fixed PDF p. 22."
+        },
+        "dependencies": "Lean v4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679 independently elaborates the frozen target.",
+        "domains": "Positive natural d, complex density matrices on Fin d, independent extended Rényi orders and real unit vectors on Fin d.",
+        "evidence": {
+          "audit_sha256": "8ced2259a8eb15c5bb2283581fa7c2b3c6d06cb3f8777079415e09d7dbc7d8d7",
+          "owner_pull_request": 1,
+          "proposal_sha256": "b834622da1d4a7c8a7cea8c1f1f2fdc61a265936c7cd69a77edc11fa7aa61b92"
+        },
+        "nonvacuity": "A projector onto the zero-index X basis vector has an optimal entropy pair for all allowed orders and has the required symmetric witness.",
+        "preparer": "site-publication-f272b35be2d57314ef7b1d35ee28608b85384cbd",
+        "reviewer": "site-review-uIx1XMpbha_Z8Mx9b-htgVjOBLYBCcCotAwP4HxJdS4",
+        "source_sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5",
+        "target_digest": "e6ac50af904f6c627660dd341b1ce4ca0015c8fa81521d018eee52872f846713"
+      },
       "source": {
         "authors": [
           "Kais Abdelkhalek",
@@ -41,7 +65,7 @@
         "revision": "f272b35be2d57314ef7b1d35ee28608b85384cbd",
         "sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "e6ac50af904f6c627660dd341b1ce4ca0015c8fa81521d018eee52872f846713"
     }
   }
