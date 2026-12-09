@@ -1,0 +1,112 @@
+{
+  "clauses": [
+    {
+      "excerpt": "The dimension $d$ is a positive integer. In the $X$ basis each density state is a Hermitian positive semidefinite complex $d\\times d$ matrix of trace one.",
+      "id": "density-states",
+      "lean_fragment": "abbrev FourierEntropy.StateMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\n\ndef FourierEntropy.IsDensity {d : ℕ} (ρ : FourierEntropy.StateMatrix d) : Prop :=\n  (∀ i j, star (ρ j i) = ρ i j) ∧\n    (∀ z : Fin d → ℂ, 0 ≤ (∑ i, ∑ j, star (z i) * ρ i j * z j).re) ∧\n    ρ.trace = 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The overlap matrix and probabilities are given by Eq. (9) and the Born rule, with $j,k\\in\\{0,\\ldots,d-1\\}$.\n\n$$\nU_{jk}=d^{-1/2}e^{2\\pi i jk/d},\\qquad\np_X^\\rho(j)=\\rho_{jj},\\qquad p_Y^\\rho(k)=(U^\\dagger\\rho U)_{kk}.\n$$",
+      "id": "fourier-born-probabilities",
+      "lean_fragment": "noncomputable def FourierEntropy.fourier {d : ℕ} (j k : Fin d) : ℂ :=\n  Complex.exp ((2 * (Real.pi : ℂ) * (j.val : ℂ) * (k.val : ℂ) / (d : ℂ)) *\n      Complex.I) / (Real.sqrt (d : ℝ) : ℂ)\n\ndef FourierEntropy.pX {d : ℕ} (ρ : FourierEntropy.StateMatrix d) (j : Fin d) : ℝ :=\n  (ρ j j).re\n\nnoncomputable def FourierEntropy.pY {d : ℕ} (ρ : FourierEntropy.StateMatrix d)\n    (k : Fin d) : ℝ :=\n  (∑ i, ∑ j, star (FourierEntropy.fourier i k) * ρ i j * FourierEntropy.fourier j k).re",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each order independently belongs to $[1/2,\\infty]$, as allowed by §II. Conjecture V.9 adds no duality constraint. Use Eq. (6) with natural logarithms and the continuous value $0\\log0=0$.\n\n$$\nH_a(p)=\\begin{cases}\n\\log(\\sum_j p_j^a)/(1-a),&a<\\infty,\\ a\\ne1,\\\\\n-\\sum_j p_j\\log p_j,&a=1,\\\\\n-\\log\\max_j p_j,&a=\\infty.\n\\end{cases}\n$$",
+      "id": "renyi-orders-and-entropies",
+      "lean_fragment": "def FourierEntropy.AdmissibleOrder (order : Option ℝ) : Prop :=\n  match order with\n  | none => True\n  | some α => (1 / 2 : ℝ) ≤ α\n\n/-- Rényi entropy from equation (6), using natural logarithms. -/\nnoncomputable def FourierEntropy.entropy {d : ℕ} (order : Option ℝ)\n    (p : Fin d → ℝ) : ℝ := by\n  classical\n  exact match order with\n  | none => -Real.log (sSup (Set.range p))\n  | some α =>\n    if α = 1 then -(∑ j, p j * Real.log (p j))\n    else Real.log (∑ j, (p j) ^ α) / (1 - α)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a fixed pair of Rényi orders $\\alpha,\\beta$, write $f(\\rho)=(H_\\alpha(p_X^\\rho),H_\\beta(p_Y^\\rho))$. A density state $\\rho$ is optimal if every density state $\\tau$ whose two entropy coordinates are at most the corresponding coordinates of $f(\\rho)$ satisfies $f(\\tau)=f(\\rho)$.",
+      "id": "pareto-optimality",
+      "lean_fragment": "noncomputable def FourierEntropy.pair {d : ℕ} (α β : Option ℝ)\n    (ρ : FourierEntropy.StateMatrix d) : ℝ × ℝ :=\n  (FourierEntropy.entropy α (FourierEntropy.pX ρ),\n    FourierEntropy.entropy β (FourierEntropy.pY ρ))\n\n/-- Section II orders pairs coordinatewise and tests optimality against all density states. -/\ndef FourierEntropy.Optimal {d : ℕ} (α β : Option ℝ)\n    (ρ : FourierEntropy.StateMatrix d) : Prop :=\n  ∀ τ : FourierEntropy.StateMatrix d, FourierEntropy.IsDensity τ →\n    (FourierEntropy.pair α β τ).1 ≤ (FourierEntropy.pair α β ρ).1 →\n    (FourierEntropy.pair α β τ).2 ≤ (FourierEntropy.pair α β ρ).2 →\n    FourierEntropy.pair α β τ = FourierEntropy.pair α β ρ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such optimal $\\rho$ with the cyclic Fourier overlap, does there exist a real unit vector $\\phi\\in\\mathbb R^d$ satisfying $\\phi_j=\\phi_{d-j}$ for every $1\\le j<d$, such that its pure state $\\sigma=|\\phi\\rangle\\langle\\phi|$ has $f(\\sigma)=f(\\rho)$?",
+      "id": "real-real-symmetric-witness",
+      "lean_fragment": "def FourierEntropy.RealRealSymmetric {d : ℕ} (φ : Fin d → ℝ) : Prop :=\n  (∑ j, (φ j) ^ 2) = 1 ∧\n    ∀ (j : Fin d) (hj : 0 < j.val),\n      φ j = φ ⟨d - j.val, Nat.sub_lt (Nat.zero_lt_of_lt j.isLt) hj⟩\n\n/-- The rank-one density matrix associated to a real unit vector. -/\nnoncomputable def FourierEntropy.pureState {d : ℕ} (φ : Fin d → ℝ) :\n    FourierEntropy.StateMatrix d :=\n  Matrix.of fun i j => ((φ i * φ j : ℝ) : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every such optimal $\\rho$ with the cyclic Fourier overlap, does there exist a real unit vector $\\phi\\in\\mathbb R^d$ satisfying $\\phi_j=\\phi_{d-j}$ for every $1\\le j<d$, such that its pure state $\\sigma=|\\phi\\rangle\\langle\\phi|$ has $f(\\sigma)=f(\\rho)$?",
+      "id": "full-conjecture-v9",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 0 < d →\n    ∀ α β : Option ℝ, FourierEntropy.AdmissibleOrder α → FourierEntropy.AdmissibleOrder β →\n      ∀ ρ : FourierEntropy.StateMatrix d, FourierEntropy.IsDensity ρ →\n        FourierEntropy.Optimal α β ρ →\n        ∃ φ : Fin d → ℝ, FourierEntropy.RealRealSymmetric φ ∧\n          FourierEntropy.pair α β (FourierEntropy.pureState φ) = FourierEntropy.pair α β ρ",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f272b35be2d57314ef7b1d35ee28608b85384cbd",
+  "reading": {
+    "en": {
+      "contribution": "Conjecture V.9 asks whether every Pareto-optimal entropy pair can be reached by such a normalized real vector for all positive dimensions and the same pair of Rényi orders. This would reduce the variables needed to characterize the lower boundary.",
+      "credit": "Kais Abdelkhalek, René Schwonnek, Hans Maassen, Fabian Furrer, Jörg Duhme, Philippe Raynal, Berthold-Georg Englert, Reinhard F. Werner proposed V.9 in Optimality of entropic uncertainty relations, arXiv:1509.00398v1 (1 September 2015). They establish pure/real-state reductions, the phase-variation criterion, d=2 results and Fourier MU equality cases, and report numerical support for the conjecture.",
+      "motivation": "The lower entropy boundary measures optimal tradeoffs between Fourier-related measurements. A real vector fixed by cyclic reflection has a real Fourier transform and satisfies the phase-variation criterion in the paper.",
+      "statement": "For a fixed pair of Rényi orders $\\alpha,\\beta$, write $f(\\rho)=(H_\\alpha(p_X^\\rho),H_\\beta(p_Y^\\rho))$. A density state $\\rho$ is optimal if every density state $\\tau$ whose two entropy coordinates are at most the corresponding coordinates of $f(\\rho)$ satisfies $f(\\tau)=f(\\rho)$.\n\nFor every such optimal $\\rho$ with the cyclic Fourier overlap, does there exist a real unit vector $\\phi\\in\\mathbb R^d$ satisfying $\\phi_j=\\phi_{d-j}$ for every $1\\le j<d$, such that its pure state $\\sigma=|\\phi\\rangle\\langle\\phi|$ has $f(\\sigma)=f(\\rho)$?",
+      "title": "Abdelkhalek et al., Conjecture V.9 on real-real symmetric states for Fourier observables"
+    },
+    "zh": {
+      "contribution": "猜想 V.9 询问任意正维数及同一对 Rényi 阶数下，每个 Pareto 最优熵对是否能由这样的实单位向量实现。这将降低刻画熵下边界所需的变量数。",
+      "credit": "Kais Abdelkhalek、René Schwonnek、Hans Maassen、Fabian Furrer、Jörg Duhme、Philippe Raynal、Berthold-Georg Englert 和 Reinhard F. Werner 在 arXiv:1509.00398v1（2015 年 9 月 1 日）提出 V.9，并给出纯态及实态约化、相位变分极值条件、二维结果、傅里叶 MU 等号情形及数值证据。",
+      "motivation": "熵下边界描述傅里叶关联测量间的最优不确定性权衡。循环指标取反对称的实向量具有实傅里叶变换，并满足原文相位变分极值条件。",
+      "statement": "固定一对 Rényi 阶数 $\\alpha,\\beta$，记 $f(\\rho)=(H_\\alpha(p_X^\\rho),H_\\beta(p_Y^\\rho))$。若任意密度态 $\\tau$ 的两个熵坐标分别不超过 $f(\\rho)$ 的对应坐标时，总有 $f(\\tau)=f(\\rho)$，则称 $\\rho$ 为最优态。\n\n当两组测量基的重叠矩阵为循环傅里叶矩阵时，对每个这样的最优态 $\\rho$，是否都存在一个实单位向量 $\\phi\\in\\mathbb R^d$，使每个 $1\\le j<d$ 都满足 $\\phi_j=\\phi_{d-j}$，且其纯态 $\\sigma=|\\phi\\rangle\\langle\\phi|$ 满足 $f(\\sigma)=f(\\rho)$？",
+      "title": "Abdelkhalek 等人的猜想 V.9：傅里叶观测量的实－实对称态"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-012955-39C8-AbdelkhalekFourierRealRealSymmetricSufficiency",
+  "review_scope": {
+    "boundary_cases": "d=1,2 included. Order 1/2, 1 and infinity are explicit in the entropy definitions.",
+    "correspondence": {
+      "conclusion": "A real unit vector fixed under cyclic reflection realizes the same entropy pair via its pure state.",
+      "correspondence": "The exact frozen Lean and both language versions preserve the definitions, hypotheses, quantifiers and equality. Natural logarithms preserve the coordinate order and equality.",
+      "definitions": "Equation (6) defines Rényi entropies, (7) the pair, (9) the cyclic Fourier matrix, and (54) the real-real symmetry. The paragraph following (7) defines optimality.",
+      "hypotheses": "Positive dimension, all complex density states, both extended Rényi orders in [1/2,∞], cyclic Fourier measurements and Pareto optimality.",
+      "reviewer": "site-review-uIx1XMpbha_Z8Mx9b-htgVjOBLYBCcCotAwP4HxJdS4",
+      "scope": "V.6 asks about all-state product representatives, V.7 asks about equality of full Fourier and tensor diagrams, V.8 asks about independence across dual pairs, and the Englert et al. Shannon Ansatz is a narrower family refuted in d=4. V.9 has its own distinct scope.",
+      "source_statement": "arXiv:1509.00398v1 §V.E p. 22, Conjecture V.9 states “If ρ is an optimal state for the Fourier case, then there is a real-real symmetric state σ as given by (54) with the same entropy pair.” Verified https://arxiv.org/html/1509.00398v1#S5.Thmthm9 and fixed PDF p. 22."
+    },
+    "dependencies": "Lean v4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679 independently elaborates the frozen target.",
+    "domains": "Positive natural d, complex density matrices on Fin d, independent extended Rényi orders and real unit vectors on Fin d.",
+    "nonvacuity": "A projector onto the zero-index X basis vector has an optimal entropy pair for all allowed orders and has the required symmetric witness.",
+    "preparer": "site-publication-f272b35be2d57314ef7b1d35ee28608b85384cbd",
+    "reviewer": "site-review-uIx1XMpbha_Z8Mx9b-htgVjOBLYBCcCotAwP4HxJdS4",
+    "source_sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5",
+    "target_digest": "e6ac50af904f6c627660dd341b1ce4ca0015c8fa81521d018eee52872f846713"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Kais Abdelkhalek",
+      "René Schwonnek",
+      "Hans Maassen",
+      "Fabian Furrer",
+      "Jörg Duhme",
+      "Philippe Raynal",
+      "Berthold-Georg Englert",
+      "Reinhard F. Werner"
+    ],
+    "locator": "arXiv:1509.00398v1, §V.E, p. 22, Conjecture V.9. See §V.C, p. 18, Lemma V.5 and Eq. (54), and §II, pp. 4–5, Eqs. (6), (7), and (9).",
+    "path": "README.md",
+    "prior_credit": "Abdelkhalek et al. proved the pure-state reduction in Theorem V.2 and the real-state reduction for real overlaps in Theorem V.3. Section V.D covers d = 2, where Eq. (54) is automatic for real vectors. Lemma V.5 establishes the phase-variation criterion for the symmetric family. Corollary IV.2 supplies normalized subgroup indicators for the finite dual Maassen–Uffink equality pairs. Eqs. (35)–(36) give the extremal dual bound, which is attained across the entire boundary by real-real symmetric vectors in the Fourier case. Section V.E and Fig. 9 report numerical evidence for the general conjecture.",
+    "revision": "f272b35be2d57314ef7b1d35ee28608b85384cbd",
+    "sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5"
+  },
+  "source_digest": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5",
+  "sources": {
+    "README.md": {
+      "sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.SpecialFunctions.Log.Basic\nimport Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic\nimport Mathlib.LinearAlgebra.Matrix.Trace\n\nopen scoped BigOperators\n\nabbrev FourierEntropy.StateMatrix (d : ℕ) := Matrix (Fin d) (Fin d) ℂ\n\ndef FourierEntropy.IsDensity {d : ℕ} (ρ : FourierEntropy.StateMatrix d) : Prop :=\n  (∀ i j, star (ρ j i) = ρ i j) ∧\n    (∀ z : Fin d → ℂ, 0 ≤ (∑ i, ∑ j, star (z i) * ρ i j * z j).re) ∧\n    ρ.trace = 1\n\n/-- Equation (9), with the Fourier basis vectors as columns in the X basis. -/\nnoncomputable def FourierEntropy.fourier {d : ℕ} (j k : Fin d) : ℂ :=\n  Complex.exp ((2 * (Real.pi : ℂ) * (j.val : ℂ) * (k.val : ℂ) / (d : ℂ)) *\n      Complex.I) / (Real.sqrt (d : ℝ) : ℂ)\n\ndef FourierEntropy.pX {d : ℕ} (ρ : FourierEntropy.StateMatrix d) (j : Fin d) : ℝ :=\n  (ρ j j).re\n\nnoncomputable def FourierEntropy.pY {d : ℕ} (ρ : FourierEntropy.StateMatrix d)\n    (k : Fin d) : ℝ :=\n  (∑ i, ∑ j, star (FourierEntropy.fourier i k) * ρ i j * FourierEntropy.fourier j k).re\n\n/-- The order at infinity is represented by none. -/\ndef FourierEntropy.AdmissibleOrder (order : Option ℝ) : Prop :=\n  match order with\n  | none => True\n  | some α => (1 / 2 : ℝ) ≤ α\n\n/-- Rényi entropy from equation (6), using natural logarithms. -/\nnoncomputable def FourierEntropy.entropy {d : ℕ} (order : Option ℝ)\n    (p : Fin d → ℝ) : ℝ := by\n  classical\n  exact match order with\n  | none => -Real.log (sSup (Set.range p))\n  | some α =>\n    if α = 1 then -(∑ j, p j * Real.log (p j))\n    else Real.log (∑ j, (p j) ^ α) / (1 - α)\n\nnoncomputable def FourierEntropy.pair {d : ℕ} (α β : Option ℝ)\n    (ρ : FourierEntropy.StateMatrix d) : ℝ × ℝ :=\n  (FourierEntropy.entropy α (FourierEntropy.pX ρ),\n    FourierEntropy.entropy β (FourierEntropy.pY ρ))\n\n/-- Section II orders pairs coordinatewise and tests optimality against all density states. -/\ndef FourierEntropy.Optimal {d : ℕ} (α β : Option ℝ)\n    (ρ : FourierEntropy.StateMatrix d) : Prop :=\n  ∀ τ : FourierEntropy.StateMatrix d, FourierEntropy.IsDensity τ →\n    (FourierEntropy.pair α β τ).1 ≤ (FourierEntropy.pair α β ρ).1 →\n    (FourierEntropy.pair α β τ).2 ≤ (FourierEntropy.pair α β ρ).2 →\n    FourierEntropy.pair α β τ = FourierEntropy.pair α β ρ\n\n/-- The real unit vectors in equation (54). -/\ndef FourierEntropy.RealRealSymmetric {d : ℕ} (φ : Fin d → ℝ) : Prop :=\n  (∑ j, (φ j) ^ 2) = 1 ∧\n    ∀ (j : Fin d) (hj : 0 < j.val),\n      φ j = φ ⟨d - j.val, Nat.sub_lt (Nat.zero_lt_of_lt j.isLt) hj⟩\n\n/-- The rank-one density matrix associated to a real unit vector. -/\nnoncomputable def FourierEntropy.pureState {d : ℕ} (φ : Fin d → ℝ) :\n    FourierEntropy.StateMatrix d :=\n  Matrix.of fun i j => ((φ i * φ j : ℝ) : ℂ)\n\n/-- Abdelkhalek et al., arXiv:1509.00398v1, Conjecture V.9. -/\ndef wishpool_target_prop : Prop :=\n  ∀ d : ℕ, 0 < d →\n    ∀ α β : Option ℝ, FourierEntropy.AdmissibleOrder α → FourierEntropy.AdmissibleOrder β →\n      ∀ ρ : FourierEntropy.StateMatrix d, FourierEntropy.IsDensity ρ →\n        FourierEntropy.Optimal α β ρ →\n        ∃ φ : Fin d → ℝ, FourierEntropy.RealRealSymmetric φ ∧\n          FourierEntropy.pair α β (FourierEntropy.pureState φ) = FourierEntropy.pair α β ρ\n",
+    "state": "preparing",
+    "target_digest": "e6ac50af904f6c627660dd341b1ce4ca0015c8fa81521d018eee52872f846713"
+  },
+  "target_id": "proposition"
+}

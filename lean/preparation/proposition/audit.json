@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For d=1 trace one uniquely fixes the only diagonal entry to 1. The positive dimension hypothesis excludes the empty density matrix, whose trace is zero.",
+      "clause": "density-states",
+      "conclusion": "Exactly the positive semidefinite trace-one density operators.",
+      "definitions": "Matrix (Fin d) (Fin d) ℂ with Hermiticity, nonnegative real quadratic form and complex trace one.",
+      "dependencies": "The Mathlib matrix trace sums diagonal entries, and the complex star operation is conjugation. Real-part positivity of Hermitian quadratic forms expresses ordinary positive semidefiniteness.",
+      "hypotheses": "Hermiticity ensures the quadratic form is real. The target requires d>0.",
+      "nonvacuity": "The projector onto the zero-index basis vector is a density state for every d>0.",
+      "quantifiers": "Every positive finite dimension, complex density states and all competing density states.",
+      "scope_and_credit": "Section I pp. 2–4 introduces the finite-dimensional quantum state and two orthonormal bases, and Section II defines the entropy pair on the entire state space.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For d=1 the Fourier coefficient is exp(0)/sqrt(1)=1, and both Born distributions are the unique point mass on a singleton.",
+      "clause": "fourier-born-probabilities",
+      "conclusion": "The X distribution is the diagonal of ρ in the X basis. The Y distribution is exactly the diagonal of U†ρU because the two nested sums contract the row and column indices.",
+      "definitions": "U has entries d^(-1/2) exp(2πijk/d). pX is the real diagonal and pY is the real part of the Fourier-column quadratic form.",
+      "dependencies": "Complex.exp and Real.sqrt define Fourier entries. Finite double sums with conjugated first factor implement the Hermitian quadratic form of each column.",
+      "hypotheses": "Positive d and density state. The Fourier columns are orthonormal.",
+      "nonvacuity": "For the projector onto any X basis vector the X law is a point mass and each Y probability is the squared modulus of its Fourier coefficient, namely 1/d.",
+      "quantifiers": "The overlap coefficient is defined for every j,k in Fin d, and the two measurement laws are evaluated for each density state of this dimension.",
+      "scope_and_credit": "Section I p. 2 states the Born probabilities. Section II p. 5 equation (9) fixes the positive-exponential Fourier convention on cyclic indices from 0 to d−1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "1/2, 1 and infinity are included. The range is independent because V.9 adds no duality requirement.",
+      "clause": "renyi-orders-and-entropies",
+      "conclusion": "Entropies equal those in equation (6) up to positive change of log base. Zero probabilities have continuous values.",
+      "definitions": "some α denotes finite α. none denotes infinity. The three branches of equation (6) use real powers, Shannon sum and the negative logarithm of the finite supremum.",
+      "dependencies": "Mathlib Real.log, real powers and sSup of a bounded nonempty finite range give the three branches. The real power at zero vanishes for every positive order.",
+      "hypotheses": "Born probabilities have total mass one and nonnegative entries. All finite orders are positive.",
+      "nonvacuity": "The functions are defined on every nonempty positive-dimensional probability law, including point masses.",
+      "quantifiers": "The two order parameters α and β are independently quantified over Option ℝ with the lower bound 1/2 on every finite value. The none value denotes infinity.",
+      "scope_and_credit": "§II p. 4 equation (6). §I says duality is assumed mostly, §V.D treats arbitrary pairs, and V.8 explicitly limits its own scope to dual pairs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Distinct density matrices with identical entropy coordinates are all permitted. A single strict decrease accompanied by equality in the other coordinate violates optimality.",
+      "clause": "pareto-optimality",
+      "conclusion": "The two weak coordinate inequalities imply the reverse weak inequalities by antisymmetry exactly when the pair is equal. This is the minimality condition after equation (7).",
+      "definitions": "Ordered entropy pair. Both weak inequalities imply pair equality.",
+      "dependencies": "The pair uses the already defined two Born entropy coordinates. Antisymmetry of each real coordinate order identifies the preorder equivalence with pair equality.",
+      "hypotheses": "Competitors satisfy IsDensity. The main proposition also requires this for the original state.",
+      "nonvacuity": "For the zero-index basis projector the X entropy is zero. Any density state with X entropy zero is a basis projector by positivity, and all such projectors have uniform Y law. Its pair is optimal.",
+      "quantifiers": "Every density competitor for the fixed pair of orders and same measurements.",
+      "scope_and_credit": "Section II p. 4 equation (7) and the immediately following preorder and optimality paragraph define the two-coordinate comparison on the state space.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For d=1 the reflection condition is vacuous. For d=2 its only positive index is fixed. The midpoint for even d is fixed.",
+      "clause": "real-real-symmetric-witness",
+      "conclusion": "The real vector is invariant under cyclic negation as in equation (54). The rank-one real projector is therefore exactly the requested kind of pure state.",
+      "definitions": "The coordinate d−j lies in Fin d for j>0. Index zero is fixed by cyclic reflection. The pure state is the matrix of products φ_i φ_j.",
+      "dependencies": "Fin index bounds, finite sum, real powers, Matrix.of and coercion to ℂ.",
+      "hypotheses": "Unit norm ensures the real rank-one projector is a density state.",
+      "nonvacuity": "The zero-index real unit basis vector satisfies symmetry in every positive dimension.",
+      "quantifiers": "A real vector on Fin d with squared norm one and every positive coordinate reflected.",
+      "scope_and_credit": "Lemma V.5 on p. 18 explicitly defines the real-real symmetric family by equation (54), which Conjecture V.9 invokes on p. 22.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "§V.D proves d=2. Corollary IV.2 covers interior dual MU equality pairs. Equations (35)–(36) and symmetric positive interpolation cover the extremal dual pairs.",
+      "clause": "full-conjecture-v9",
+      "conclusion": "Existence of a symmetric pure state with equality of both entropy coordinates.",
+      "definitions": "The same ordered entropy pair at the original orders is evaluated on the rank-one witness and given state.",
+      "dependencies": "The exact frozen target independently elaborates in Lean v4.35.0 with Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679.",
+      "hypotheses": "Cyclic Fourier overlap, allowed orders, original density and Pareto optimality.",
+      "nonvacuity": "The optimal basis-state pair has a symmetric representative for all d>0.",
+      "quantifiers": "Every positive d, admissible α and β, and Pareto-optimal density state has a real-real symmetric unit vector witness.",
+      "scope_and_credit": "Conjecture V.9 p. 22 and Figure 9. The fixed TrureTuring result for V.8 uses a non-Fourier qutrit overlap and leaves V.9 unresolved in the checked material.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "b834622da1d4a7c8a7cea8c1f1f2fdc61a265936c7cd69a77edc11fa7aa61b92",
+  "repository": "lean4human/L4H-20261209-012955-39C8-AbdelkhalekFourierRealRealSymmetricSufficiency",
+  "reviewer_operation": "site-review-uIx1XMpbha_Z8Mx9b-htgVjOBLYBCcCotAwP4HxJdS4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The versioned full text, PDF and verified HTML anchor identify Conjecture V.9 and all eight authors. Eq. (9) specifies the cyclic Fourier matrix, Eq. (6) defines the entropy with its endpoints, Eq. (7) and the following text define Pareto optimality against all density states, and Eq. (54) characterizes the normalized real-real symmetric representative. The frozen proposition expresses all these conditions and equality of the two entropy coordinates. The source supplies partial cases and numerical evidence. The fixed TrureTuring declaration RenyiOptimalStateDependenceRefutation.result resolves V.8 using a non-Fourier overlap. No complete proof or disproof of V.9 was located in the checked material.",
+  "source_digest": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5",
+  "target_id": "proposition"
+}
