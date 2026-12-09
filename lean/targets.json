@@ -9,5 +9,40 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-012955-39C8-AbdelkhalekFourierRealRealSymmetricSufficiency",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For a fixed pair of Rényi orders $\\alpha,\\beta$, write $f(\\rho)=(H_\\alpha(p_X^\\rho),H_\\beta(p_Y^\\rho))$. A density state $\\rho$ is optimal if every density state $\\tau$ whose two entropy coordinates are at most the corresponding coordinates of $f(\\rho)$ satisfies $f(\\tau)=f(\\rho)$.\n\nFor every such optimal $\\rho$ with the cyclic Fourier overlap, does there exist a real unit vector $\\phi\\in\\mathbb R^d$ satisfying $\\phi_j=\\phi_{d-j}$ for every $1\\le j<d$, such that its pure state $\\sigma=|\\phi\\rangle\\langle\\phi|$ has $f(\\sigma)=f(\\rho)$?",
+          "title": "Abdelkhalek et al., Conjecture V.9 on real-real symmetric states for Fourier observables",
+          "value": "A proof would let one compute the entire lower entropy boundary for the cyclic Fourier measurements by varying real unit vectors with equal coordinates at opposite cyclic indices. In dimension three this gives the one-parameter family discussed in §V.E."
+        },
+        "zh": {
+          "statement": "固定一对 Rényi 阶数 $\\alpha,\\beta$，记 $f(\\rho)=(H_\\alpha(p_X^\\rho),H_\\beta(p_Y^\\rho))$。若任意密度态 $\\tau$ 的两个熵坐标分别不超过 $f(\\rho)$ 的对应坐标时，总有 $f(\\tau)=f(\\rho)$，则称 $\\rho$ 为最优态。\n\n当两组测量基的重叠矩阵为循环傅里叶矩阵时，对每个这样的最优态 $\\rho$，是否都存在一个实单位向量 $\\phi\\in\\mathbb R^d$，使每个 $1\\le j<d$ 都满足 $\\phi_j=\\phi_{d-j}$，且其纯态 $\\sigma=|\\phi\\rangle\\langle\\phi|$ 满足 $f(\\sigma)=f(\\rho)$？",
+          "title": "Abdelkhalek 等人的猜想 V.9：傅里叶观测量的实－实对称态",
+          "value": "若猜想成立，计算循环傅里叶测量的整条熵下边界时，只需考察循环相反指标上坐标相等的实单位向量。三维时，这给出第 V.E 节讨论的单参数态族。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Kais Abdelkhalek",
+          "René Schwonnek",
+          "Hans Maassen",
+          "Fabian Furrer",
+          "Jörg Duhme",
+          "Philippe Raynal",
+          "Berthold-Georg Englert",
+          "Reinhard F. Werner"
+        ],
+        "locator": "arXiv:1509.00398v1, §V.E, p. 22, Conjecture V.9. See §V.C, p. 18, Lemma V.5 and Eq. (54), and §II, pp. 4–5, Eqs. (6), (7), and (9).",
+        "path": "README.md",
+        "prior_credit": "Abdelkhalek et al. proved the pure-state reduction in Theorem V.2 and the real-state reduction for real overlaps in Theorem V.3. Section V.D covers d = 2, where Eq. (54) is automatic for real vectors. Lemma V.5 establishes the phase-variation criterion for the symmetric family. Corollary IV.2 supplies normalized subgroup indicators for the finite dual Maassen–Uffink equality pairs. Eqs. (35)–(36) give the extremal dual bound, which is attained across the entire boundary by real-real symmetric vectors in the Fourier case. Section V.E and Fig. 9 report numerical evidence for the general conjecture.",
+        "revision": "f272b35be2d57314ef7b1d35ee28608b85384cbd",
+        "sha256": "f3fa05843e57d6182750fcfe1e4dddb52232b88f4ca8175c334c9009a214cbb5"
+      },
+      "state": "preparing",
+      "target_digest": "e6ac50af904f6c627660dd341b1ce4ca0015c8fa81521d018eee52872f846713"
+    }
+  }
 }
